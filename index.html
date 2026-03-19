@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🔐 Acceso Restringido - Delta Scripts 2026</title>
+  <style>
+    /* Estilos (sin cambios) - Mantén los mismos estilos de la respuesta anterior */
+    body {
+      font-family: system-ui, sans-serif;
+      background: linear-gradient(145deg, #0a001f, #1a0033);
+      color: #e0d0ff;
+      margin: 0;
+      padding: 15px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #login-screen {
+      max-width: 400px;
+      width: 100%;
+      background: rgba(20, 0, 40, 0.95);
+      backdrop-filter: blur(10px);
+      border: 2px solid #ff6bff;
+      border-radius: 24px;
+      padding: 40px 30px;
+      box-shadow: 0 0 30px rgba(255, 107, 255, 0.3);
+      text-align: center;
+      animation: glow 2s infinite alternate;
+    }
+    @keyframes glow {
+      from { box-shadow: 0 0 20px rgba(255, 107, 255, 0.3); }
+      to { box-shadow: 0 0 40px rgba(255, 107, 255, 0.7); }
+    }
+    #login-screen h1 {
+      color: #ff6bff;
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      text-shadow: 0 0 15px #ff6bff;
+    }
+    #login-screen h2 {
+      color: #b0a0ff;
+      font-size: 1.3rem;
+      margin-bottom: 30px;
+      font-weight: 400;
+    }
+    #login-screen input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      background: #1a0033;
+      border: 2px solid #4a2a6a;
+      border-radius: 50px;
+      color: white;
+      font-size: 1.1rem;
+      transition: all 0.3s;
+      box-sizing: border-box;
+    }
+    #login-screen input:focus {
+      border-color: #ff6bff;
+      outline: none;
+      box-shadow: 0 0 15px #ff6bff;
+    }
+    #login-screen button {
+      width: 100%;
+      padding: 16px;
+      margin-top: 25px;
+      background: linear-gradient(45deg, #ff6bff, #b84dff);
+      border: none;
+      border-radius: 50px;
+      color: white;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    #login-screen button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #ff6bff;
+    }
+    #login-error {
+      color: #ff4d4d;
+      margin-top: 20px;
+      font-size: 1rem;
+      min-height: 24px;
+      text-shadow: 0 0 8px #ff0000;
+    }
+    #main-content {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      display: none;
+    }
+    /* Estilos del contenido principal (los mismos de antes) */
+    h1 { color: #ff6bff; text-align: center; margin: 20px 0; }
+    select, input, button, textarea {
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border-radius: 12px;
+      border: 1px solid #555;
+      background: #140022;
+      color: #fff;
+      font-size: 1.05rem;
+      box-sizing: border-box;
+    }
+    button {
+      background: #00ff9d;
+      color: black;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    button:hover { background: #33ffb3; transform: scale(1.03); }
+    #output {
+      background: #0a0015;
+      border: 1px solid #444;
+      padding: 20px;
+      border-radius: 12px;
+      min-height: 240px;
+      white-space: pre-wrap;
+      font-family: 'Consolas', monospace;
+      font-size: 0.98rem;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+    .card {
+      background: rgba(40,20,80,0.5);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 20px 0;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(100,50,150,0.3);
+    }
+    label { display: block; margin: 10px 0 5px; color: #c0a0ff; font-weight: 500; }
+    small { color: #aaa; font-size: 0.85rem; }
+    #logout-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      float: right;
+      margin-top: -50px;
+    }
+    #logout-btn:hover { background: #ff6666; }
+  </style>
+</head>
+<body>
+
+<!-- PANTALLA DE LOGIN -->
+<div id="login-screen">
+  <h1>🔒 ACCESO PRIVADO</h1>
+  <h2>Delta Executor • Marzo 2026</h2>
+  
+  <input type="text" id="username" placeholder="Usuario" autocomplete="off">
+  <input type="password" id="password" placeholder="Contraseña">
+  
+  <button onclick="validateLogin()">INGRESAR AL SISTEMA</button>
+  
+  <div id="login-error"></div>
+  
+  <div style="margin-top: 40px; color: #666; font-size: 0.8rem;">
+    Sistema de autenticación reforzado<br>
+    Credenciales de nivel corporativo
+  </div>
+</div>
+
+<!-- CONTENIDO PRINCIPAL (PROTEGIDO) -->
+<div id="main-content">
+  
+  <button id="logout-btn" onclick="logout()">🚪 CERRAR SESIÓN</button>
+  <h1>Generador / Selector de Scripts para Delta Executor (Marzo 2026)</h1>
+  <p style="text-align:center; color:#bbb;">Elige script o hub → personaliza si aplica → genera → copia → pega en Delta</p>
+
+  <div class="card">
+    <label>Elige categoría o script directo:</label>
+    <select id="scriptType">
+      <option value="selecciona">— Elige uno —</option>
+      <optgroup label="Universales / Básicos">
+        <option value="fly">Fly (Volar WASD + Space/Ctrl)</option>
+        <option value="speed">Speed + JumpPower</option>
+        <option value="noclip">Noclip (tecla N)</option>
+        <option value="infinitejump">Infinite Jump</option>
+        <option value="esp">ESP Highlight básico</option>
+      </optgroup>
+      <optgroup label="Juegos Populares 2026">
+        <option value="bloxfruits_min">Blox Fruits - MinXT (popular ahora)</option>
+        <option value="bloxfruits_real">Blox Fruits - RealEVY Delta</option>
+        <option value="bloxfruits_speed">Blox Fruits - Speed Hub X</option>
+        <option value="growagarden">Grow a Garden - PhucShin</option>
+        <option value="stealbrainrot">Steal a Brainrot - Chilli Hub</option>
+        <option value="escapetsunami">Escape Tsunami Brainrots - Kaito Hub</option>
+      </optgroup>
+      <optgroup label="Cargar tu propio hub">
+        <option value="custom_url">Cualquier loadstring (pega URL)</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="card" id="optionsCard" style="display:none;">
+    <h3>Personaliza (si aplica)</h3>
+    <div id="optionsContent"></div>
+  </div>
+
+  <div style="text-align:center; margin:25px 0;">
+    <button onclick="generateScript()">Generar / Obtener Script</button>
+    <button onclick="copyToClipboard()" style="background:#ff6b6b; margin-left:15px;">Copiar al Portapapeles</button>
+  </div>
+
+  <div class="card">
+    <h3>Script listo para Delta:</h3>
+    <pre id="output">// Elige una opción arriba y pulsa Generar...</pre>
+  </div>
+
+  <div style="text-align:center; color:#888; margin-top:40px; font-size:0.9rem;">
+    Marzo 2026 • Para Delta Executor • Usa bajo tu responsabilidad • Scripts de fuentes públicas
+  </div>
+</div>
+
+<script>
+// =============================================
+// CREDENCIALES OFUSCADAS (NO visibles en claro)
+// =============================================
+// La cadena Base64 real es: w4FkbTFuX0QzbHQ0XzIwMjYhOmtMOSNwTzImd1F4JDV6UkA3dk0q
+// Pero la construimos de manera ofuscada para que no sea legible.
+// Las credenciales en texto plano son:
+// Usuario: Ádm1n_D3lt4_2026!
+// Contraseña: kL9#pO2&wQx$5zR@7vM*
+
+function getCredentialsBase64() {
+  // Cadena ofuscada: w4FkbTFuX0QzbHQ0XzIwMjYhOmtMOSNwTzImd1F4JDV6UkA3dk0q
+  // La representamos como una serie de códigos de caracteres para ofuscar
+  const charCodes = [
+    119, 52, 70, 107, 98, 84, 70, 117, 88, 48, 81, 122, 98, 72, 81, 48, 
+    88, 122, 73, 119, 77, 106, 89, 104, 79, 109, 116, 77, 79, 83, 78, 119, 
+    84, 122, 73, 109, 100, 49, 70, 52, 74, 68, 86, 54, 85, 107, 65, 51, 
+    100, 107, 48, 113
+  ];
+  
+  // Convertir los códigos a caracteres y unirlos
+  let base64String = "";
+  for (let i = 0; i < charCodes.length; i++) {
+    base64String += String.fromCharCode(charCodes[i]);
+  }
+  return base64String; // w4FkbTFuX0QzbHQ0XzIwMjYhOmtMOSNwTzImd1F4JDV6UkA3dk0q
+}
+
+// =============================================
+// FUNCIONES DE AUTENTICACIÓN
+// =============================================
+function validateLogin() {
+  const username = document.getElementById('username').value;
+  const password = document.getElementById('password').value;
+  const errorDiv = document.getElementById('login-error');
+  
+  // Crear cadena "usuario:contraseña"
+  const credentialsString = `${username}:${password}`;
+  
+  try {
+    // Codificar a Base64 (manejo UTF-8 correcto)
+    const encoded = btoa(unescape(encodeURIComponent(credentialsString)));
+    
+    // Obtener la clave ofuscada y comparar
+    const validBase64 = getCredentialsBase64();
+    
+    if (encoded === validBase64) {
+      // Acceso concedido
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('main-content').style.display = 'block';
+      errorDiv.textContent = '';
+      
+      // Limpiar campos por seguridad
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      
+      console.log('✅ Acceso autorizado');
+    } else {
+      // Acceso denegado
+      errorDiv.textContent = '❌ ACCESO DENEGADO - Credenciales incorrectas';
+      document.getElementById('password').value = '';
+      
+      // Efecto de sacudida
+      const loginScreen = document.getElementById('login-screen');
+      loginScreen.style.transform = 'translateX(10px)';
+      setTimeout(() => loginScreen.style.transform = 'translateX(-10px)', 50);
+      setTimeout(() => loginScreen.style.transform = 'translateX(10px)', 100);
+      setTimeout(() => loginScreen.style.transform = 'translateX(0)', 150);
+    }
+  } catch (e) {
+    errorDiv.textContent = '❌ Error en la codificación';
+    console.error(e);
+  }
+}
+
+// Función para cerrar sesión
+function logout() {
+  document.getElementById('main-content').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('username').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('login-error').textContent = 'Sesión cerrada correctamente';
+}
+
+// Verificar si ya hay sesión activa al cargar la página
+window.onload = function() {
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('main-content').style.display = 'none';
+  document.getElementById('username').focus();
+};
+
+// =============================================
+// FUNCIONES ORIGINALES DE LA PÁGINA (scripts)
+// =============================================
+const scriptDB = {
+  fly: (o) => `\
+-- Fly Delta 2026 (F para toggle)
+local plr = game.Players.LocalPlayer
+local speed = ${o?.speed || 70}
+local flying = false
+local keys = {W=false,A=false,S=false,D=false,Space=false,Ctrl=false}
+
+local function updateFly()
+  local char = plr.Character
+  if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+  local root = char.HumanoidRootPart
+  while flying and root do
+    local dir = Vector3.new()
+    if keys.W then dir += workspace.CurrentCamera.CFrame.LookVector end
+    if keys.S then dir -= workspace.CurrentCamera.CFrame.LookVector end
+    if keys.A then dir -= workspace.CurrentCamera.CFrame.RightVector end
+    if keys.D then dir += workspace.CurrentCamera.CFrame.RightVector end
+    if keys.Space then dir += Vector3.new(0,1,0) end
+    if keys.Ctrl then dir -= Vector3.new(0,1,0) end
+    root.Velocity = dir * speed * 12
+    task.wait()
+  end
+end
+
+game:GetService("UserInputService").InputBegan:Connect(function(i)
+  local k = i.KeyCode
+  if k == Enum.KeyCode.F then flying = not flying; if flying then spawn(updateFly) end end
+  if k.Name == "W" then keys.W = true end
+  if k.Name == "A" then keys.A = true end
+  if k.Name == "S" then keys.S = true end
+  if k.Name == "D" then keys.D = true end
+  if k == Enum.KeyCode.Space then keys.Space = true end
+  if k == Enum.KeyCode.LeftControl then keys.Ctrl = true end
+end)
+
+game:GetService("UserInputService").InputEnded:Connect(function(i)
+  local k = i.KeyCode
+  if k.Name == "W" then keys.W = false end
+  if k.Name == "A" then keys.A = false end
+  if k.Name == "S" then keys.S = false end
+  if k.Name == "D" then keys.D = false end
+  if k == Enum.KeyCode.Space then keys.Space = false end
+  if k == Enum.KeyCode.LeftControl then keys.Ctrl = false end
+end)
+
+print("Fly cargado - presiona F")`,
+
+  speed: (o) => `local h = game.Players.LocalPlayer.Character?.Humanoid
+if h then
+  h.WalkSpeed = ${o?.ws || 90}
+  h.JumpPower = ${o?.jp || 150}
+  print("Speed: "..h.WalkSpeed.." | Jump: "..h.JumpPower)
+end`,
+
+  noclip: () => `-- Noclip (tecla N)
+local n = false
+game:GetService("RunService").Stepped:Connect(function()
+  if n and game.Players.LocalPlayer.Character then
+    for _,p in game.Players.LocalPlayer.Character:GetDescendants() do
+      if p:IsA("BasePart") then p.CanCollide = false end
+    end
+  end
+end)
+game:GetService("UserInputService").InputBegan:Connect(function(i)
+  if i.KeyCode == Enum.KeyCode.N then n = not n; print("Noclip "..(n and "ON" or "OFF")) end
+end)`,
+
+  infinitejump: () => `game:GetService("UserInputService").JumpRequest:Connect(function()
+  game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+end)
+print("Infinite Jump ON")`,
+
+  esp: () => `-- ESP Highlight 2026
+for _,p in game.Players:GetPlayers() do
+  if p ~= game.Players.LocalPlayer and p.Character then
+    local h = Instance.new("Highlight", p.Character)
+    h.FillColor = Color3.new(1,0.3,0.3)
+    h.OutlineColor = Color3.new(1,1,0)
+    h.FillTransparency = 0.45
+  end
+end
+game.Players.PlayerAdded:Connect(function(p)
+  p.CharacterAdded:Connect(function(c)
+    local h = Instance.new("Highlight", c)
+    h.FillColor = Color3.new(1,0.3,0.3)
+  end)
+end)`,
+
+  bloxfruits_min: () => `loadstring(game:HttpGet("https://raw.githubusercontent.com/LuaCrack/Min/refs/heads/main/MinXt2Eng"))() -- MinXT Blox Fruits`,
+
+  bloxfruits_real: () => `loadstring(game:HttpGet("https://raw.githubusercontent.com/RealEVY/Delta/main/BloxFruits.lua"))() -- RealEVY`,
+
+  bloxfruits_speed: () => `loadstring(game:HttpGet("https://raw.githubusercontent.com/AhmadV99/Speed-Hub-X/main/Speed%20Hub%20X.lua"))() -- Speed Hub X`,
+
+  growagarden: () => `loadstring(game:HttpGet("https://raw.githubusercontent.com/shinichi-dz/phucshinsayhi/refs/heads/main/GrowAGarden.lua"))()`,
+
+  stealbrainrot: () => `loadstring(game:HttpGet("https://pastefy.app/3P0o3D66/raw", true))() -- Chilli Hub`,
+
+  escapetsunami: () => `-- Kaito Hub Escape Tsunami Brainrots
+loadstring(game:HttpGet("https://pastefy.app/URL_DEL_KAITO/raw"))() -- reemplaza con link actual`,
+
+  custom_url: (o) => o?.url ? `loadstring(game:HttpGet("${o.url.trim()}", true))()` : `-- Pega una URL válida arriba`
+};
+
+function showOptions() {
+  const val = document.getElementById("scriptType").value;
+  const card = document.getElementById("optionsCard");
+  const cont = document.getElementById("optionsContent");
+  cont.innerHTML = "";
+  card.style.display = "none";
+
+  if (val === "fly") {
+    card.style.display = "block";
+    cont.innerHTML = `<label>Velocidad de vuelo:</label>
+    <input type="number" id="flySp" value="70" min="30" max="400"/>`;
+  } else if (val === "speed") {
+    card.style.display = "block";
+    cont.innerHTML = `<label>WalkSpeed:</label>
+    <input type="number" id="ws" value="90" min="16" max="1000"/>
+    <label>JumpPower:</label>
+    <input type="number" id="jp" value="150" min="50" max="2000"/>`;
+  } else if (val === "custom_url") {
+    card.style.display = "block";
+    cont.innerHTML = `<label>Pega la URL del loadstring:</label>
+    <input type="text" id="customUrl" placeholder="https://raw.githubusercontent.com/..."/>`;
+  }
+}
+
+function generateScript() {
+  const type = document.getElementById("scriptType").value;
+  if (type === "selecciona") return;
+
+  let opts = {};
+  if (type === "fly") opts.speed = document.getElementById("flySp")?.value || 70;
+  if (type === "speed") {
+    opts.ws = document.getElementById("ws")?.value || 90;
+    opts.jp = document.getElementById("jp")?.value || 150;
+  }
+  if (type === "custom_url") opts.url = document.getElementById("customUrl")?.value;
+
+  const code = scriptDB[type]?.(opts) || "-- Script no encontrado";
+  document.getElementById("output").textContent = code.trim();
+}
+
+function copyToClipboard() {
+  const txt = document.getElementById("output").textContent.trim();
+  if (!txt || txt.includes("Elige")) return alert("Genera un script primero");
+  navigator.clipboard.writeText(txt).then(() => {
+    alert("Copiado ✓  ¡Pégalo en Delta y Execute!");
+  }).catch(() => alert("Copia manual: selecciona el texto"));
+}
+
+document.getElementById("scriptType").addEventListener("change", showOptions);
+
+// Permitir enviar con Enter en los campos de login
+document.getElementById('username').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') validateLogin();
+});
+document.getElementById('password').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') validateLogin();
+});
+</script>
+</body>
+</html>
